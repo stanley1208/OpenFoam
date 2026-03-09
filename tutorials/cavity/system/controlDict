@@ -1,0 +1,81 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+
+// =========================================================================
+// APPLICATION
+//
+// Which solver to run. icoFoam is the simplest:
+// transient, incompressible, laminar, Newtonian flow.
+// =========================================================================
+
+application     icoFoam;
+
+// =========================================================================
+// TIME CONTROL
+//
+// startFrom startTime  => simulation begins at the time given by startTime.
+// startTime 0          => begin at t = 0 seconds.
+// stopAt endTime       => simulation ends at the time given by endTime.
+// endTime 0.5          => stop at t = 0.5 seconds.
+// =========================================================================
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         0.5;
+
+// =========================================================================
+// TIME STEP
+//
+// deltaT is the time increment per step.
+// 0.005 s is chosen to keep the Courant number below 1
+// (a stability requirement for the PISO algorithm).
+//
+// Courant number ~ U * deltaT / deltaX
+//   U = 1 m/s, deltaX = 0.1/20 = 0.005 m
+//   Co ~ 1 * 0.005 / 0.005 = 1.0  (right at the limit)
+//
+// If you decrease deltaT, the simulation is more stable but slower.
+// If you increase it, it may diverge.
+// =========================================================================
+
+deltaT          0.005;
+
+// =========================================================================
+// DATA OUTPUT
+//
+// writeControl timeStep  => write results every N time steps.
+// writeInterval 20       => write every 20 steps.
+//   With deltaT=0.005 and writeInterval=20, output appears every 0.1 s.
+//   Total outputs: t = 0.1, 0.2, 0.3, 0.4, 0.5 (5 time directories).
+//
+// purgeWrite 0  => keep all written time directories (no overwriting).
+// writeFormat ascii  => human-readable output files.
+// writePrecision 6   => 6 significant figures.
+// =========================================================================
+
+writeControl    timeStep;
+writeInterval   20;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  6;
+writeCompression off;
+
+// =========================================================================
+// OTHER SETTINGS
+//
+// timeFormat general => use normal number format for directory names.
+// runTimeModifiable true => OpenFOAM re-reads this file each time step,
+//   so you can change settings (like endTime) while the solver is running.
+// =========================================================================
+
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+// ************************************************************************* //

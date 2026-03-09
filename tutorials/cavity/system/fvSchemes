@@ -1,0 +1,94 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSchemes;
+}
+
+// =========================================================================
+// This file tells OpenFOAM HOW to discretize the equations.
+// Think of it as: "which mathematical approximations to use."
+//
+// Each sub-dictionary covers one type of term in the equations.
+// =========================================================================
+
+// =========================================================================
+// TIME DERIVATIVE SCHEMES  (d/dt terms)
+//
+// Euler = first-order implicit, unconditionally stable.
+// This is the simplest and most robust choice for beginners.
+// =========================================================================
+
+ddtSchemes
+{
+    default         Euler;
+}
+
+// =========================================================================
+// GRADIENT SCHEMES  (grad terms)
+//
+// Gauss linear = standard second-order finite volume gradient.
+// "Gauss" means Gaussian integration (summing over faces).
+// "linear" means linear interpolation from cell centers to faces.
+// =========================================================================
+
+gradSchemes
+{
+    default         Gauss linear;
+    grad(p)         Gauss linear;
+}
+
+// =========================================================================
+// DIVERGENCE SCHEMES  (div terms, mainly convection)
+//
+// div(phi,U) is the convection term in the momentum equation.
+// Gauss linear = second-order central differencing.
+//
+// This works well at low Reynolds numbers. At higher Re, you may
+// need upwind or limited schemes for stability.
+// =========================================================================
+
+divSchemes
+{
+    default         none;
+    div(phi,U)      Gauss linear;
+}
+
+// =========================================================================
+// LAPLACIAN SCHEMES  (laplacian terms, mainly diffusion)
+//
+// Gauss linear corrected = second-order with non-orthogonal correction.
+// This is the standard choice for most meshes.
+// =========================================================================
+
+laplacianSchemes
+{
+    default         Gauss linear corrected;
+}
+
+// =========================================================================
+// INTERPOLATION SCHEMES
+//
+// How values are interpolated from cell centers to face centers.
+// "linear" = simple linear interpolation (second-order accurate).
+// =========================================================================
+
+interpolationSchemes
+{
+    default         linear;
+}
+
+// =========================================================================
+// SURFACE NORMAL GRADIENT SCHEMES
+//
+// How the gradient component normal to a face is calculated.
+// "corrected" = includes non-orthogonal correction (second-order).
+// =========================================================================
+
+snGradSchemes
+{
+    default         corrected;
+}
+
+// ************************************************************************* //

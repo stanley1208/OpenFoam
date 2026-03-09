@@ -1,0 +1,131 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+
+// =========================================================================
+// SCALE
+//
+// All vertex coordinates below are multiplied by this factor.
+// 0.1 means the coordinates are in decimeters, so the actual
+// cavity is 0.1 m x 0.1 m (10 cm x 10 cm).
+// =========================================================================
+
+scale   0.1;
+
+// =========================================================================
+// VERTICES
+//
+// 8 corners of a single hexahedral block.
+// The cavity is a square in the x-y plane, with a thin depth in z.
+//
+// Numbering (looking from +z toward origin):
+//
+//        3 -------- 2
+//        |          |       y
+//        |          |       ^
+//        |          |       |
+//        0 -------- 1      +---> x
+//
+// Vertices 4-7 are the same rectangle shifted to z = 0.1.
+// =========================================================================
+
+vertices
+(
+    (0 0 0)     // vertex 0:  front-bottom-left
+    (1 0 0)     // vertex 1:  front-bottom-right
+    (1 1 0)     // vertex 2:  front-top-right
+    (0 1 0)     // vertex 3:  front-top-left
+    (0 0 0.1)   // vertex 4:  back-bottom-left
+    (1 0 0.1)   // vertex 5:  back-bottom-right
+    (1 1 0.1)   // vertex 6:  back-top-right
+    (0 1 0.1)   // vertex 7:  back-top-left
+);
+
+// =========================================================================
+// BLOCKS
+//
+// One hex block using all 8 vertices.
+// (20 20 1) = 20 cells in x, 20 cells in y, 1 cell in z.
+//   - 1 cell in z because this is a 2D simulation.
+//   - 20x20 = 400 total cells. Small enough to run in seconds.
+//
+// simpleGrading (1 1 1) = uniform cell size (no stretching).
+// =========================================================================
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7)   // vertex order defines the block
+    (20 20 1)                // cell counts: x y z
+    simpleGrading (1 1 1)    // expansion ratios: uniform
+);
+
+// =========================================================================
+// EDGES
+//
+// No curved edges in this simple case.
+// =========================================================================
+
+edges
+(
+);
+
+// =========================================================================
+// BOUNDARY
+//
+// Each patch is a named group of block faces.
+// Face vertices must be listed clockwise when viewed from inside the block.
+//
+// The cavity has 3 patches:
+//   movingWall  = the top lid that moves
+//   fixedWalls  = the other 3 walls
+//   frontAndBack = the 2D planes (type "empty")
+// =========================================================================
+
+boundary
+(
+    movingWall
+    {
+        type wall;
+        faces
+        (
+            (3 7 6 2)       // top face of the block
+        );
+    }
+
+    fixedWalls
+    {
+        type wall;
+        faces
+        (
+            (0 4 7 3)       // left face
+            (2 6 5 1)       // right face
+            (1 5 4 0)       // bottom face
+        );
+    }
+
+    frontAndBack
+    {
+        type empty;
+        faces
+        (
+            (0 3 2 1)       // front face (z = 0)
+            (4 5 6 7)       // back face  (z = 0.01 m)
+        );
+    }
+);
+
+// =========================================================================
+// MERGE PATCH PAIRS
+//
+// Not needed for a single-block mesh.
+// =========================================================================
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //

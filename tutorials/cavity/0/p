@@ -1,0 +1,67 @@
+FoamFile
+{
+    version     2.0;            // File format version
+    format      ascii;          // Human-readable text format
+    class       volScalarField; // This file holds a scalar field (one number per cell)
+    object      p;              // The field name: pressure
+}
+
+// =========================================================================
+// DIMENSIONS
+//
+// The 7 numbers are powers of the SI base units:
+//   [kg  m  s  K  mol  A  cd]
+//
+// For incompressible solvers like icoFoam, pressure is kinematic (p/rho),
+// so the dimensions are m^2/s^2:
+//   [0  2  -2  0  0  0  0]
+// =========================================================================
+
+dimensions      [0 2 -2 0 0 0 0];
+
+// =========================================================================
+// INTERNAL FIELD
+//
+// "uniform 0" means every cell in the mesh starts with pressure = 0.
+// For incompressible flow, only pressure differences matter,
+// so starting at 0 is fine.
+// =========================================================================
+
+internalField   uniform 0;
+
+// =========================================================================
+// BOUNDARY FIELD
+//
+// Each entry name must match a patch defined in the mesh.
+// The cavity has 3 patches: movingWall, fixedWalls, frontAndBack.
+// =========================================================================
+
+boundaryField
+{
+    // The lid that moves (top wall)
+    movingWall
+    {
+        type            zeroGradient;
+        // zeroGradient means: the pressure gradient normal to this
+        // face is zero. The solver calculates whatever pressure value
+        // is needed here. This is the standard wall BC for pressure
+        // in incompressible flow.
+    }
+
+    // The three stationary walls (bottom, left, right)
+    fixedWalls
+    {
+        type            zeroGradient;
+        // Same reasoning: walls get zeroGradient for pressure.
+    }
+
+    // The front and back planes (this is a 2D case)
+    frontAndBack
+    {
+        type            empty;
+        // "empty" tells OpenFOAM this direction has no solution.
+        // It makes the 3D mesh behave as a 2D simulation.
+    }
+}
+
+// ************************************************************************* //

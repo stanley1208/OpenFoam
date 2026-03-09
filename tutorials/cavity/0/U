@@ -1,0 +1,62 @@
+FoamFile
+{
+    version     2.0;            // File format version
+    format      ascii;          // Human-readable text format
+    class       volVectorField; // This file holds a vector field (3 numbers per cell)
+    object      U;              // The field name: velocity
+}
+
+// =========================================================================
+// DIMENSIONS
+//
+//   [kg  m  s  K  mol  A  cd]
+//
+// Velocity is m/s:
+//   [0  1  -1  0  0  0  0]
+// =========================================================================
+
+dimensions      [0 1 -1 0 0 0 0];
+
+// =========================================================================
+// INTERNAL FIELD
+//
+// "uniform (0 0 0)" means every cell starts with zero velocity
+// in all 3 directions (x, y, z).
+// The flow will develop once the lid starts moving.
+// =========================================================================
+
+internalField   uniform (0 0 0);
+
+// =========================================================================
+// BOUNDARY FIELD
+// =========================================================================
+
+boundaryField
+{
+    // The lid (top wall) moves at 1 m/s in the x-direction
+    movingWall
+    {
+        type            fixedValue;
+        value           uniform (1 0 0);
+        // fixedValue means: this boundary always has the value given.
+        // (1 0 0) = 1 m/s in x, 0 in y, 0 in z.
+        // This is what drives the flow in the cavity.
+    }
+
+    // The three stationary walls
+    fixedWalls
+    {
+        type            noSlip;
+        // noSlip is a shorthand for fixedValue (0 0 0).
+        // It means the fluid velocity at the wall is zero.
+    }
+
+    // Front and back planes (2D case)
+    frontAndBack
+    {
+        type            empty;
+        // Same as in the pressure file: no solution in z-direction.
+    }
+}
+
+// ************************************************************************* //

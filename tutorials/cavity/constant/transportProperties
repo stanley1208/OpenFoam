@@ -1,0 +1,29 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;     // This is a plain dictionary (not a field)
+    object      transportProperties;
+}
+
+// =========================================================================
+// KINEMATIC VISCOSITY
+//
+// nu (Greek letter "nu") is the kinematic viscosity = dynamic viscosity / density.
+//
+// Dimensions: [0  2  -1  0  0  0  0]  means  m^2/s
+//
+// The value 0.01 m^2/s is chosen so that with:
+//   - lid velocity  U = 1 m/s
+//   - cavity length L = 0.1 m
+//
+// the Reynolds number is:
+//   Re = U * L / nu = 1 * 0.1 / 0.01 = 10
+//
+// Re = 10 is very low (laminar, slow, easy to converge).
+// Try changing this later to explore different flow regimes.
+// =========================================================================
+
+nu              [0 2 -1 0 0 0 0] 0.01;
+
+// ************************************************************************* //

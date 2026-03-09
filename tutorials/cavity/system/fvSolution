@@ -1,0 +1,91 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+
+// =========================================================================
+// This file tells OpenFOAM HOW to solve the discretized equations.
+// Think of it as: "which number-crunching method and accuracy targets."
+// =========================================================================
+
+// =========================================================================
+// LINEAR SOLVERS
+//
+// Each field (p, U) needs a linear solver to solve its matrix equation.
+//
+// For pressure (p):
+//   PCG = Preconditioned Conjugate Gradient (for symmetric matrices).
+//   DIC = Diagonal Incomplete-Cholesky preconditioner.
+//   tolerance 1e-06 = stop when residual drops below this.
+//   relTol 0.05 = or stop when residual drops by 95% from initial.
+//
+// For pressure final corrector (pFinal):
+//   Same solver as p, but relTol = 0 forces it to converge fully.
+//   The "$p;" line copies all settings from the p entry above.
+//
+// For velocity (U):
+//   smoothSolver with symGaussSeidel smoother.
+//   This is efficient for asymmetric matrices.
+//   relTol 0 = always converge to the absolute tolerance.
+// =========================================================================
+
+solvers
+{
+    p
+    {
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       1e-06;
+        relTol          0.05;
+    }
+
+    pFinal
+    {
+        $p;
+        relTol          0;
+    }
+
+    U
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-05;
+        relTol          0;
+    }
+}
+
+// =========================================================================
+// PISO ALGORITHM CONTROL
+//
+// PISO = Pressure-Implicit with Splitting of Operators.
+// Used for transient (time-dependent) simulations.
+//
+// nCorrectors 2:
+//   Number of pressure correction steps per time step.
+//   2 is the standard choice. More = more accurate but slower.
+//
+// nNonOrthogonalCorrectors 0:
+//   Extra corrections for non-orthogonal meshes.
+//   0 is fine for this case because the mesh is perfectly orthogonal
+//   (all cells are aligned rectangles).
+//
+// pRefCell 0:
+//   Which cell to use as the pressure reference point.
+//   Needed because pressure in incompressible flow is relative.
+//
+// pRefValue 0:
+//   The reference pressure value in that cell.
+// =========================================================================
+
+PISO
+{
+    nCorrectors     2;
+    nNonOrthogonalCorrectors 0;
+    pRefCell        0;
+    pRefValue       0;
+}
+
+// ************************************************************************* //
